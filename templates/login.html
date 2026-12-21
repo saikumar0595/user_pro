@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}User Login{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+    <div class="col-md-6 col-lg-5">
+
+        <div class="card shadow-lg border-0 rounded-4">
+
+            <!-- Header -->
+            <div class="card-header bg-primary text-white text-center py-3">
+
+                <h2 class="mb-0">User Login</h2>
+
+            </div>
+
+            <!-- Card Body -->
+            <div class="card-body p-4">
+
+                <!-- Django Messages -->
+                {% if messages %}
+                    {% for message in messages %}
+
+                        <div class="alert alert-info alert-dismissible fade show"
+                             role="alert">
+
+                            {{ message }}
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="alert"
+                                    aria-label="Close">
+                            </button>
+
+                        </div>
+
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Login Form -->
+                <form method="POST"
+                      action="{% url 'login' %}">
+
+                    {% csrf_token %}
+
+                    <!-- Username -->
+                    <div class="mb-3">
+
+                        <label for="username"
+                               class="form-label fw-bold">
+                            Username
+                        </label>
+
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            class="form-control"
+                            placeholder="Enter your username"
+                            autocomplete="username"
+                            required
+                        >
+
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-3">
+
+                        <label for="password"
+                               class="form-label fw-bold">
+                            Password
+                        </label>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="form-control"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                    </div>
+
+                    <!-- Login Button -->
+                    <div class="d-grid mt-4">
+
+                        <button type="submit"
+                                class="btn btn-primary btn-lg">
+
+                            Login
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <!-- Registration Link -->
+                <div class="text-center mt-4">
+
+                    <p class="mb-0">
+
+                        Don't have an account?
+
+                        <a href="{% url 'register' %}"
+                           class="fw-bold text-decoration-none">
+                            Create Account
+                        </a>
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}User Registration{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-8 col-lg-7">
+
+            <div class="card shadow-lg border-0 rounded-4">
+
+                <!-- Header -->
+                <div class="card-header bg-primary text-white text-center py-3">
+
+                    <h2 class="mb-0">
+                        User Registration
+                    </h2>
+
+                </div>
+
+                <!-- Body -->
+                <div class="card-body p-4">
+
+                    <!-- Django Messages -->
+                    {% if messages %}
+                        {% for message in messages %}
+
+                            <div class="alert alert-info alert-dismissible fade show"
+                                 role="alert">
+
+                                {{ message }}
+
+                                <button type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="alert"
+                                        aria-label="Close">
+                                </button>
+
+                            </div>
+
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Registration Form -->
+                    <form method="POST"
+                          action="{% url 'register' %}"
+                          enctype="multipart/form-data">
+
+                        {% csrf_token %}
+
+                        <!-- User Details -->
+                        <h4 class="text-primary mb-3">
+                            User Details
+                        </h4>
+
+                        {% if userform %}
+                            {{ userform.as_p }}
+                        {% endif %}
+
+                        <!-- Profile Details -->
+                        {% if profileform %}
+
+                            <hr>
+
+                            <h4 class="text-primary mb-3">
+                                Profile Details
+                            </h4>
+
+                            {{ profileform.as_p }}
+
+                        {% endif %}
+
+                        <!-- Single Form Fallback -->
+                        {% if not userform and not profileform %}
+
+                            {% if form %}
+
+                                {{ form.as_p }}
+
+                            {% else %}
+
+                                <div class="alert alert-warning">
+                                    Registration fields are unavailable.
+                                    Check your registration view.
+                                </div>
+
+                            {% endif %}
+
+                        {% endif %}
+
+                        <!-- Register Button -->
+                        <div class="d-grid mt-4">
+
+                            <button type="submit"
+                                    class="btn btn-primary btn-lg">
+
+                                Register
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <!-- Login Link -->
+                    <div class="text-center mt-4">
+
+                        <p class="mb-0">
+                            Already have an account?
+
+                            <a href="{% url 'login' %}"
+                               class="fw-bold text-decoration-none">
+
+                                Login Here
+
+                            </a>
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
