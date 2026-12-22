@@ -11,7 +11,12 @@ class UserProfile(models.Model):
 
     bio = models.TextField(blank=True)
 
-    age = models.PositiveIntegerField()
+    profile_picture = models.ImageField(
+        upload_to='images/',
+        blank=True,
+    )
+
+    age = models.PositiveIntegerField(blank=True, null=True)
 
     gender = models.CharField(max_length=50)
 

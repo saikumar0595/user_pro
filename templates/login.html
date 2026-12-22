@@ -40,11 +40,19 @@
                     {% endfor %}
                 {% endif %}
 
+                {% if form.errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
                 <!-- Login Form -->
                 <form method="POST"
                       action="{% url 'login' %}">
 
                     {% csrf_token %}
+
+                    <input type="hidden" name="next" value="{{ next }}">
 
                     <!-- Username -->
                     <div class="mb-3">

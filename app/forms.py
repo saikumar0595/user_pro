@@ -40,6 +40,7 @@ class ProfileForm(forms.ModelForm):
         model = UserProfile
 
         fields = [
+            'profile_picture',
             'age',
             'gender',
             'phone_number',
@@ -48,6 +49,10 @@ class ProfileForm(forms.ModelForm):
         ]
 
         widgets = {
+            'profile_picture': forms.ClearableFileInput(
+                attrs={'class': 'form-control'}
+            ),
+
             'age': forms.NumberInput(
                 attrs={'class': 'form-control'}
             ),

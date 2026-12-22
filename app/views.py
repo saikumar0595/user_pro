@@ -1,10 +1,13 @@
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.contrib.auth import login
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.views import LogoutView
 from django.db import transaction
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from .forms import UserForm, ProfileForm
+from .models import UserProfile
 
 
 # Home Page
@@ -21,7 +24,7 @@ def register(request):
     if request.method == 'POST':
 
         userform = UserForm(request.POST)
-        profileform = ProfileForm(request.POST)
+        profileform = ProfileForm(request.POST, request.FILES)
 
         if userform.is_valid() and profileform.is_valid():
 
@@ -76,7 +79,15 @@ def login_view(request):
 
             login(request, user)
 
-            return redirect('home')
+            redirect_to = request.POST.get('next')
+            if redirect_to and url_has_allowed_host_and_scheme(
+                redirect_to,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(redirect_to)
+
+            return redirect('profile')
 
     else:
 
@@ -85,5 +96,16 @@ def login_view(request):
     return render(
         request,
         'login.html',
-        {'form': form}
+        {
+            'form': form,
+            'next': request.POST.get('next') or request.GET.get('next', ''),
+        }
+    )
+
+@login_required
+def profile(request):
+    return render(
+        request,
+        'profile.html',
+        {'profile': UserProfile.objects.filter(user=request.user).first()}
     )

@@ -15,5 +15,6 @@ urlpatterns = [
         LogoutView.as_view(next_page='home'),
         name='logout'
     ),
+    path('profile/', views.profile, name='profile'),
 
 ]

@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-8">
+
+            <div class="card shadow">
+
+                <div class="card-header bg-primary text-white text-center">
+                    <h3>My Profile</h3>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="text-center mb-4">
+                        {% if profile.profile_picture %}
+                            <img src="{{ profile.profile_picture.url }}"
+                                 alt="{{ user.username }}'s profile picture"
+                                 class="rounded-circle mb-3"
+                                 width="150"
+                                 height="150"
+                                 style="object-fit: cover;">
+                        {% endif %}
+                        <h4>Welcome, {{ user.get_full_name|default:user.username }}</h4>
+                    </div>
+
+                    <hr>
+
+                    <p>
+                        <strong>Username:</strong>
+                        {{ user.username }}
+                    </p>
+
+                    <p>
+                        <strong>First Name:</strong>
+                        {{ user.first_name|default:"Not provided" }}
+                    </p>
+
+                    <p>
+                        <strong>Last Name:</strong>
+                        {{ user.last_name|default:"Not provided" }}
+                    </p>
+
+                    <p>
+                        <strong>Email:</strong>
+                        {{ user.email|default:"Not provided" }}
+                    </p>
+
+                    <p>
+                        <strong>Date Joined:</strong>
+                        {{ user.date_joined|date:"d M Y" }}
+                    </p>
+
+                    <p>
+                        <strong>Age:</strong>
+                        {{ profile.age|default:"Not provided" }}
+                    </p>
+
+                    <p>
+                        <strong>Gender:</strong>
+                        {{ profile.gender|default:"Not provided" }}
+                    </p>
+
+                    <p>
+                        <strong>Phone Number:</strong>
+                        {{ profile.phone_number|default:"Not provided" }}
+                    </p>
+
+                    <p>
+                        <strong>Address:</strong>
+                        {{ profile.address|default:"Not provided" }}
+                    </p>
+
+                    <p>
+                        <strong>Bio:</strong>
+                        {{ profile.bio|default:"No bio added" }}
+                    </p>
+
+                    <hr>
+
+                    <div class="text-center">
+
+                        <a href="{% url 'home' %}"
+                           class="btn btn-primary">
+                            Back to Home
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
