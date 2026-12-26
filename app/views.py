@@ -3,10 +3,11 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import login
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.views import LogoutView
+from django.contrib import messages
 from django.db import transaction
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from .forms import UserForm, ProfileForm
+from .forms import UserForm, ProfileForm, UserUpdateForm, ProfileUpdateForm
 from .models import UserProfile
 
 
@@ -19,6 +20,7 @@ def home(request):
 def register(request):
 
     if request.user.is_authenticated:
+
         return redirect('home')
 
     if request.method == 'POST':
@@ -108,4 +110,37 @@ def profile(request):
         request,
         'profile.html',
         {'profile': UserProfile.objects.filter(user=request.user).first()}
+    )
+
+@login_required
+def update_view(request):
+    profile = UserProfile.objects.filter(user=request.user).first()
+
+    if request.method == 'POST':
+        user_form = UserUpdateForm(request.POST, instance=request.user)
+        profile_form = ProfileUpdateForm(
+            request.POST,
+            request.FILES,
+            instance=profile,
+        )
+
+        if user_form.is_valid() and profile_form.is_valid():
+            with transaction.atomic():
+                user_form.save()
+                updated_profile = profile_form.save(commit=False)
+                updated_profile.user = request.user
+                updated_profile.save()
+            messages.success(request, 'Your profile was updated successfully.')
+            return redirect('profile')
+    else:
+        user_form = UserUpdateForm(instance=request.user)
+        profile_form = ProfileUpdateForm(instance=profile)
+
+    return render(
+        request,
+        'update.html',
+        {
+            'userform': user_form,
+            'profileform': profile_form,
+        },
     )

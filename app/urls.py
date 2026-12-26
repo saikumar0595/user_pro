@@ -17,4 +17,6 @@ urlpatterns = [
     ),
     path('profile/', views.profile, name='profile'),
 
+     path('update/', views.update_view, name='update'),
+
 ]

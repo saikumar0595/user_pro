@@ -2,10 +2,12 @@ from io import BytesIO
 from pathlib import Path
 import shutil
 import tempfile
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django_recaptcha.client import RecaptchaResponse
 from PIL import Image
 
 from .models import UserProfile
@@ -83,6 +85,39 @@ class ProfileAuthenticationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Not provided')
 
+    def test_authenticated_user_can_update_profile(self):
+        user = User.objects.create_user(
+            username='legacy-user',
+            first_name='Old',
+            last_name='Name',
+            email='old@example.com',
+            password='S0methingVerySecure!35',
+        )
+        self.client.force_login(user)
+
+        response = self.client.post(
+            '/update/',
+            {
+                'username': 'updated-user',
+                'first_name': 'Updated',
+                'last_name': 'Name',
+                'email': 'updated@example.com',
+                'age': '28',
+                'gender': 'Other',
+                'phone_number': '9876543210',
+                'address': 'Updated address',
+                'bio': 'Updated bio',
+            },
+        )
+
+        self.assertRedirects(response, '/profile/')
+        user.refresh_from_db()
+        profile = UserProfile.objects.get(user=user)
+        self.assertEqual(user.username, 'updated-user')
+        self.assertEqual(user.first_name, 'Updated')
+        self.assertEqual(profile.age, 28)
+        self.assertEqual(profile.address, 'Updated address')
+
 
 class RegistrationProfileTests(TestCase):
     def setUp(self):
@@ -101,23 +136,28 @@ class RegistrationProfileTests(TestCase):
             content_type='image/png',
         )
 
-        response = self.client.post(
-            '/register/',
-            {
-                'username': 'profile-user',
-                'first_name': 'Profile',
-                'last_name': 'User',
-                'email': 'profile@example.com',
-                'password1': 'S0methingVerySecure!35',
-                'password2': 'S0methingVerySecure!35',
-                'age': '30',
-                'gender': 'Other',
-                'phone_number': '1234567890',
-                'address': 'Test address',
-                'bio': 'Test bio',
-                'profile_picture': image,
-            },
-        )
+        with patch(
+            'django_recaptcha.fields.client.submit',
+            return_value=RecaptchaResponse(is_valid=True),
+        ):
+            response = self.client.post(
+                '/register/',
+                {
+                    'username': 'profile-user',
+                    'first_name': 'Profile',
+                    'last_name': 'User',
+                    'email': 'profile@example.com',
+                    'password1': 'S0methingVerySecure!35',
+                    'password2': 'S0methingVerySecure!35',
+                    'age': '30',
+                    'gender': 'Other',
+                    'phone_number': '1234567890',
+                    'address': 'Test address',
+                    'bio': 'Test bio',
+                    'g-recaptcha-response': 'PASSED',
+                    'profile_picture': image,
+                },
+            )
 
         self.assertRedirects(response, '/')
         user = User.objects.get(username='profile-user')
